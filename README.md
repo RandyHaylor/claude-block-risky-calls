@@ -71,3 +71,21 @@ Blocked patterns:
 ## Adding patterns
 
 Edit `pre_bash_check.py` and add a new check before the final `sys.exit(0)` — the pattern, a `deny()` call with a message telling Claude what to do instead.
+
+## When Claude hits a prompt with no "Always allow" option
+
+Sometimes Claude tries a command that doesn't match any existing block rule, and the approval dialog has no permanent option — only **Yes / No**. This means the pattern is too broad or unpredictable to approve safely. The right fix is to block it in the hook so Claude is forced to find a safer alternative.
+
+**What to do:**
+
+1. **Copy the exact command** shown in the approval prompt.
+2. Click **No**.
+3. Paste the command back into the chat along with a message like:
+
+> The command below triggered an approval prompt with no permanent allow option. Please update the hook at `~/.claude/hooks/pre_bash_check.py` (see https://github.com/RandyHaylor/claude-block-risky-calls) to block this pattern and tell Claude what safer alternative to use instead.
+>
+> ```
+> <paste command here>
+> ```
+
+Claude will add the block, test it, and from that point on it will automatically use the safer alternative — no more prompts for that pattern.
