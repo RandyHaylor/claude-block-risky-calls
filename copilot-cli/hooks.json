@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 /home/YOUR_USERNAME/.copilot/hooks/pre_bash_check.py",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

@@ -41,6 +41,18 @@ if "&&" in cmd:
 if "python3 -c" in cmd or "python -c" in cmd:
     deny("Do not use python3 -c with inline code. Write a script file instead.")
 
+# Block: $() command substitution — use separate commands and store results
+# in variables via multiple Bash tool calls, or use backticks-free alternatives
+if "$(" in cmd:
+    deny(
+        "Command contains $() (command substitution). "
+        "Instead, break this into separate Bash tool calls: "
+        "1) Run the inner command first to get its output, "
+        "2) Then use that value directly in the next command. "
+        "For example, instead of SESSION=\"name-$(date +%s)\", "
+        "first call 'date +%s' alone, then use the literal result."
+    )
+
 # Block: cd <path>; <command> — bare repository attack vector; forces use of
 # git -C <path> or absolute paths, both of which can be permanently approved
 if re.search(r"^\s*cd\s+\S+\s*;", cmd):

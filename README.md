@@ -63,10 +63,63 @@ Blocked patterns:
 }
 ```
 
+---
+
+## GitHub Copilot CLI
+
+The `copilot-cli/` folder contains the same hook adapted for [GitHub Copilot CLI](https://docs.github.com/copilot/concepts/agents/about-copilot-cli).
+
+Copilot CLI uses a different hook format — a `hooks.json` file with a flat `permissionDecision` output (no `hookSpecificOutput` wrapper). The hook also reads the command from `toolArgs` (a JSON string) rather than `tool_input`.
+
+### Setup
+
+1. Copy both files to your user-level hooks directory:
+
+```bash
+mkdir -p ~/.copilot/hooks
+cp copilot-cli/pre_bash_check.py ~/.copilot/hooks/pre_bash_check.py
+cp copilot-cli/hooks.json ~/.copilot/hooks/hooks.json
+```
+
+2. Edit `~/.copilot/hooks/hooks.json` and replace `YOUR_USERNAME` with your actual username:
+
+```json
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 /home/YOUR_USERNAME/.copilot/hooks/pre_bash_check.py",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
+```
+
+3. Restart Copilot CLI. The hook will now apply to **all sessions** globally.
+
+### Repository-level hooks
+
+You can also scope the hook to a single project by placing `hooks.json` in `.github/hooks/` in your repo. Copilot CLI loads both user-level (`~/.copilot/hooks/`) and repo-level (`.github/hooks/`) hooks simultaneously.
+
+### How it differs from the Claude version
+
+| | Claude Code | GitHub Copilot CLI |
+|---|---|---|
+| Hook config | `~/.claude/settings.json` | `~/.copilot/hooks/hooks.json` |
+| Input key | `tool_input.command` | `toolArgs` (JSON string) |
+| Deny output | `hookSpecificOutput.permissionDecision` | `permissionDecision` (flat) |
+| Scope | `matcher: "Bash"` | `preToolUse` array, all tools |
+
+---
+
 ## Requirements
 
 - Python 3.6+
-- Claude Code with hooks support
+- Claude Code with hooks support, **or** GitHub Copilot CLI
 
 ## Adding patterns
 
